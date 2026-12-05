@@ -51,7 +51,11 @@ CTINASSL_Activity/
 │       │   ├── CartDrawer.jsx   # Slide-out quick cart drawer
 │       │   └── CustomSelect.jsx # Custom accessible styled dropdown
 │       ├── data/
-│       │   └── products.js      # Single source of truth for mock product catalog & specs
+│       │   └── products.js      # Shared hero image and sample catalog data
+│       ├── hooks/
+│       │   └── useProducts.js   # Loads the product catalog from the backend API
+│       ├── services/
+│       │   └── productApi.js    # API requests and MongoDB product mapping
 │       ├── pages/
 │       │   ├── HomePage.jsx     # Hero section, trail-tested categories, featured products
 │       │   ├── ShopPage.jsx     # Catalog with multi-filter (category, price, weight, badges, sort)
@@ -98,6 +102,14 @@ CTINASSL_Activity/
 
 ### Option 1: Using the 1-Click Launcher (Windows)
 Double-click `dev.bat` in the root folder, or in PowerShell/CMD run:
+
+Before starting the app, create `server/.env` from `server/.env.example` and set
+`MONGO_URI` to your running local MongoDB or MongoDB Atlas connection string. The
+default local URI is `mongodb://127.0.0.1:27017/ahon_outdoors`. Set a private,
+random `JWT_SECRET` as well. Then install dependencies with `npm install` in
+`client` and `server`, seed the catalog with `npm run seed` in `server`, and
+start the frontend and backend together. Product pages load their catalog from
+the API; checkout only confirms an order after the backend saves it to MongoDB.
 ```bat
 .\dev.bat
 ```

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ALL_PRODUCTS, getProductById } from '../data/products'
+import useProducts from '../hooks/useProducts'
 import useCartStore from '../store/cartStore'
 import { formatPHP, BADGE_STYLES } from '../utils/format'
 import ProductMedia from '../components/ProductMedia'
@@ -108,6 +108,7 @@ function ProductDetailContent({ product }) {
 
   const {
     id,
+    sku,
     title,
     price,
     category,
@@ -146,6 +147,7 @@ function ProductDetailContent({ product }) {
   const handleAddToCart = () => {
     addItem({
       id,
+      sku,
       title,
       price,
       category,
@@ -158,7 +160,7 @@ function ProductDetailContent({ product }) {
     setTimeout(() => setAdded(false), 2000)
   }
 
-  const related = ALL_PRODUCTS.filter((p) => p.category === category && p.id !== id).slice(0, 4)
+  const related = product.relatedProducts
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
@@ -533,11 +535,22 @@ function ProductDetailContent({ product }) {
 
 function ProductDetailPage() {
   const { id } = useParams()
-  const product = getProductById(id)
+  const { products, loading, error } = useProducts()
+  const product = products.find((item) => item.id === id || item.sku === id.toUpperCase())
 
+  if (loading) {
+    return <p className="mx-auto max-w-2xl px-4 py-24 text-center text-sm text-[var(--color-text-muted)]" role="status">Loading product…</p>
+  }
+  if (error) {
+    return <p className="mx-auto max-w-2xl px-4 py-24 text-center text-sm text-red-800" role="alert">Could not load this product: {error}</p>
+  }
   if (!product) return <ProductNotFound />
 
-  return <ProductDetailContent key={id} product={product} />
+  const relatedProducts = products
+    .filter((item) => item.category === product.category && item.id !== product.id)
+    .slice(0, 4)
+
+  return <ProductDetailContent key={id} product={{ ...product, relatedProducts }} />
 }
 
 export default ProductDetailPage

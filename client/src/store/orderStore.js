@@ -252,7 +252,7 @@ export const useOrderStore = create(
       orders: INITIAL_MOCK_ORDERS,
 
       addOrder: (orderData) => {
-        const orderId = `AHN-${Math.floor(1000 + Math.random() * 9000)}`
+        const orderId = orderData.id || `AHN-${Math.floor(1000 + Math.random() * 9000)}`
         const dateStr = new Date().toLocaleDateString('en-US', {
           month: 'short',
           day: 'numeric',

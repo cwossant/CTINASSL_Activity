@@ -201,6 +201,8 @@ function CheckoutPage() {
   const [paymentMethod, setPaymentMethod] = useState('cod')
   const [orderPlaced, setOrderPlaced] = useState(false)
   const [createdOrder, setCreatedOrder] = useState(null)
+  const [submitting, setSubmitting] = useState(false)
+  const [orderError, setOrderError] = useState('')
   const addOrder = useOrderStore((state) => state.addOrder)
 
   const [shipping, setShipping] = useState({
@@ -227,7 +229,10 @@ function CheckoutPage() {
   const sub = items.reduce((s, i) => s + i.price * i.quantity, 0)
   const total = sub + deliveryOption.price
 
-  const handlePlaceOrder = () => {
+  const handlePlaceOrder = async () => {
+    setSubmitting(true)
+    setOrderError('')
+
     const paymentLabels = {
       cod: 'Cash on Delivery (COD)',
       gcash: 'GCash',
@@ -242,6 +247,7 @@ function CheckoutPage() {
       paymentMethod: paymentLabels[paymentMethod] || 'Cash on Delivery (COD)',
       items: items.map((i) => ({
         id: i.id,
+        sku: i.sku,
         title: i.title,
         price: i.price,
         quantity: i.quantity,
@@ -255,24 +261,46 @@ function CheckoutPage() {
       totalAmount: total,
     }
 
-    const created = addOrder(orderData)
-    setCreatedOrder(created)
-    setOrderPlaced(true)
-    clearCart()
-
-    // Sync with backend API if accessible
     try {
-      fetch('/api/orders', {
+      const response = await fetch('/api/orders', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          items: orderData.items,
+          items: orderData.items.map((item) => ({
+            product: item.id,
+            sku: item.sku,
+            title: item.title,
+            price: item.price,
+            quantity: item.quantity,
+            size: item.size,
+            color: item.color,
+          })),
           shippingAddress: orderData.shippingAddress,
           deliveryMethod: delivery,
           paymentMethod: paymentMethod,
         }),
-      }).catch(() => {})
-    } catch (_e) {}
+      })
+      const result = await response.json()
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || `Order request failed (${response.status})`)
+      }
+
+      const savedOrder = result.data
+      const created = addOrder({
+        ...orderData,
+        id: savedOrder._id,
+        subtotal: savedOrder.subtotal,
+        shippingFee: savedOrder.shippingFee,
+        totalAmount: savedOrder.totalAmount,
+      })
+      setCreatedOrder(created)
+      setOrderPlaced(true)
+      clearCart()
+    } catch (requestError) {
+      setOrderError(requestError.message)
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   if (orderPlaced) {
@@ -662,6 +690,12 @@ function CheckoutPage() {
                   <span className="text-2xl font-extrabold text-[var(--color-primary)]">{formatPHP(total)}</span>
                 </div>
 
+                {orderError && (
+                  <p className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
+                    Order was not saved: {orderError}
+                  </p>
+                )}
+
                 <div className="flex gap-3">
                   <button
                     type="button"
@@ -674,10 +708,12 @@ function CheckoutPage() {
                   <button
                     type="button"
                     onClick={handlePlaceOrder}
+                    disabled={submitting}
                     className="flex-1 py-4 rounded-full font-bold text-sm bg-[var(--color-accent)] text-white
-                               shadow-sm hover:brightness-110 hover:shadow-md active:scale-95 transition-all duration-300"
+                               shadow-sm hover:brightness-110 hover:shadow-md active:scale-95 transition-all duration-300
+                               disabled:cursor-wait disabled:opacity-60"
                   >
-                    Place Order ({formatPHP(total)})
+                    {submitting ? 'Saving Order…' : `Place Order (${formatPHP(total)})`}
                   </button>
                 </div>
               </motion.div>

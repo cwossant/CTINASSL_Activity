@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { motion, AnimatePresence, LayoutGroup } from 'framer-motion'
 import ProductCard from '../components/ProductCard'
 import CustomSelect from '../components/CustomSelect'
-import { ALL_PRODUCTS } from '../data/products'
+import useProducts from '../hooks/useProducts'
 import { formatPHP } from '../utils/format'
 
 const MAX_CATALOG_PRICE = 12000
@@ -185,6 +185,7 @@ function FilterPanel({
 
 function ShopPage() {
   const [searchParams, setSearchParams] = useSearchParams()
+  const { products, loading, error } = useProducts()
   const [maxPrice, setMaxPrice] = useState(MAX_CATALOG_PRICE)
   const [selectedBadges, setSelectedBadges] = useState([])
   const [selectedWeights, setSelectedWeights] = useState([])
@@ -236,7 +237,7 @@ function ShopPage() {
     (maxPrice < MAX_CATALOG_PRICE ? 1 : 0)
 
   const filtered = useMemo(() => {
-    let list = [...ALL_PRODUCTS]
+    let list = [...products]
 
     if (selectedCategories.length > 0) {
       list = list.filter((p) => selectedCategories.includes(p.category))
@@ -272,7 +273,7 @@ function ShopPage() {
       default:
         return list
     }
-  }, [selectedCategories, maxPrice, selectedBadges, selectedWeights, sort])
+  }, [products, selectedCategories, maxPrice, selectedBadges, selectedWeights, sort])
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
@@ -417,7 +418,15 @@ function ShopPage() {
 
         {/* Product Grid with Framer Motion layout rearrangement */}
         <div className="flex-1 min-w-0">
-          {filtered.length === 0 ? (
+          {loading ? (
+            <p className="rounded-2xl border border-gray-200 bg-white px-6 py-12 text-center text-sm text-[var(--color-text-muted)]" role="status">
+              Loading products from the catalog…
+            </p>
+          ) : error ? (
+            <p className="rounded-2xl border border-red-200 bg-red-50 px-6 py-12 text-center text-sm text-red-800" role="alert">
+              Could not load products from the server: {error}
+            </p>
+          ) : filtered.length === 0 ? (
             <div className="bg-white rounded-2xl border border-gray-200 shadow-sm flex flex-col items-center justify-center py-20 px-6 gap-4 text-center">
               <span className="text-5xl">🏔️</span>
               <p className="text-lg font-bold text-gray-900">No gear matches your current filters</p>

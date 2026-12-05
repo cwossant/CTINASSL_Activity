@@ -57,7 +57,7 @@ function IconCheck() {
   )
 }
 
-function ProductCard({ id, title, price, category, badges = [], weight, imageSrc, imageAlt }) {
+function ProductCard({ id, sku, title, price, category, badges = [], weight, imageSrc, imageAlt }) {
   const addItem = useCartStore((s) => s.addItem)
   const [justAdded, setJustAdded] = useState(false)
 
@@ -65,11 +65,11 @@ function ProductCard({ id, title, price, category, badges = [], weight, imageSrc
     (e) => {
       e.preventDefault()
       e.stopPropagation()
-      addItem({ id, title, price, category, imageSrc, quantity: 1 })
+      addItem({ id, sku, title, price, category, imageSrc, quantity: 1 })
       setJustAdded(true)
       setTimeout(() => setJustAdded(false), 1400)
     },
-    [addItem, id, title, price, category, imageSrc],
+    [addItem, id, sku, title, price, category, imageSrc],
   )
 
   return (

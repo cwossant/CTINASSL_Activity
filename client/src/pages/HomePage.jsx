@@ -2,11 +2,8 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import ProductCard from '../components/ProductCard'
-import { ALL_PRODUCTS, HERO_IMAGE } from '../data/products'
-
-const FEATURED = ALL_PRODUCTS.slice(0, 4)
-const GEAR_PICKS = ALL_PRODUCTS.filter((p) => p.category === 'gear').slice(0, 4)
-const APPAREL_PICKS = ALL_PRODUCTS.filter((p) => p.category === 'clothes').slice(0, 4)
+import { HERO_IMAGE } from '../data/products'
+import useProducts from '../hooks/useProducts'
 
 const STATS = [
   { value: '50+', label: 'Technical SKUs' },
@@ -95,6 +92,10 @@ function SectionHeader({ title, subtitle, to, linkLabel = 'View all' }) {
 
 function HomePage() {
   const [heroImgFailed, setHeroImgFailed] = useState(false)
+  const { products, loading, error } = useProducts()
+  const featured = products.slice(0, 4)
+  const gearPicks = products.filter((p) => p.category === 'gear').slice(0, 4)
+  const apparelPicks = products.filter((p) => p.category === 'clothes').slice(0, 4)
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
@@ -198,6 +199,17 @@ function HomePage() {
         ))}
       </section>
 
+      {loading && (
+        <p className="mb-8 text-center text-sm text-[var(--color-text-muted)]" role="status">
+          Loading products from the catalog…
+        </p>
+      )}
+      {error && (
+        <p className="mb-8 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
+          Could not load products from the server: {error}
+        </p>
+      )}
+
       {/* Featured Gear with Framer Motion staggerChildren on scroll */}
       <section className="mb-16">
         <SectionHeader
@@ -214,7 +226,7 @@ function HomePage() {
           viewport={{ once: true, amount: 0.12 }}
           className="grid grid-cols-2 md:grid-cols-4 gap-3.5 sm:gap-5"
         >
-          {FEATURED.map((product) => (
+          {featured.map((product) => (
             <motion.div key={product.id} variants={gridItemVariants}>
               <ProductCard {...product} />
             </motion.div>
@@ -253,7 +265,7 @@ function HomePage() {
           viewport={{ once: true, amount: 0.12 }}
           className="grid grid-cols-2 md:grid-cols-4 gap-3.5 sm:gap-5"
         >
-          {GEAR_PICKS.map((product) => (
+          {gearPicks.map((product) => (
             <motion.div key={product.id} variants={gridItemVariants}>
               <ProductCard {...product} />
             </motion.div>
@@ -297,7 +309,7 @@ function HomePage() {
           viewport={{ once: true, amount: 0.12 }}
           className="grid grid-cols-2 md:grid-cols-4 gap-3.5 sm:gap-5"
         >
-          {APPAREL_PICKS.map((product) => (
+          {apparelPicks.map((product) => (
             <motion.div key={product.id} variants={gridItemVariants}>
               <ProductCard {...product} />
             </motion.div>
