@@ -1,6 +1,8 @@
 # 🏔️ Ahon Outdoors — Philippine Hiking Gear & Apparel
 
-A modern full-stack MERN e-commerce application designed for outdoor enthusiasts, hikers, and trekkers in the Philippines. Tailored with technical specs for tropical downpours and cold-weather summit gear (such as Mt. Pulag, Mt. Apo, and Kitanglad), featuring persistent cart management, multi-step checkout, and RESTful API endpoints.
+Ahon Outdoors is a full-stack storefront for Philippine hiking gear and apparel. Shoppers can browse the catalog, build a cart, go through checkout, and track orders. The React frontend talks to an Express API backed by MongoDB.
+
+Start with the [local setup guide](#-quick-start-guide), then use the [seed instructions](#-database-setup--seeding) to populate the catalog.
 
 ---
 
@@ -119,7 +121,7 @@ Select `[3]` to launch both Client and Server in separate windows automatically.
 
 ### Option 2: Running via Terminals (Standard MERN workflow)
 
-Open two terminal tabs:
+Complete the environment and dependency setup above, then open two terminal tabs:
 
 #### Terminal 1 — Backend Server
 ```powershell
@@ -236,7 +238,7 @@ Open [client/src/pages/CheckoutPage.jsx](file:///client/src/pages/CheckoutPage.j
 - Modify `DELIVERY_OPTIONS` to adjust delivery costs, labels, estimated days, or courier partners (LBC, J&T, standard courier).
 
 ### 4. How to Change Server Port & Database Settings
-Edit [server/.env](file:///server/.env):
+Edit `server/.env`:
 ```env
 PORT=5000
 NODE_ENV=development
@@ -254,7 +256,7 @@ CLIENT_URL=http://localhost:5173
    - Run `net start MongoDB` in an administrative terminal, or launch the MongoDB service via `services.msc`.
 2. **Cloud MongoDB Atlas (Alternative):**
    - Create a free cluster on [cloud.mongodb.com](https://cloud.mongodb.com).
-   - In [server/.env](file:///server/.env), set:
+   - In `server/.env`, set:
      ```env
      MONGO_URI=mongodb+srv://<username>:<password>@cluster0.mongodb.net/ahon_outdoors?retryWrites=true&w=majority
      ```
